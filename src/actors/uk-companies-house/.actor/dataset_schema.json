@@ -1,0 +1,165 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "companyNumber": {
+        "type": "string",
+        "description": "Companies House company number."
+      },
+      "companyName": {
+        "type": "string",
+        "description": "Registered company name."
+      },
+      "companyStatus": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Active, Dissolved, Liquidation, Closed, etc."
+      },
+      "companyType": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "e.g. Private limited Company, Public limited Company, Overseas company."
+      },
+      "companySubtype": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Subtype, e.g. Community interest company (advanced search results only)."
+      },
+      "registeredOfficeAddress": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Registered office address."
+      },
+      "incorporationDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Incorporation (or opening) date, YYYY-MM-DD."
+      },
+      "incorporationLabel": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "What the date means, e.g. 'Incorporated on'."
+      },
+      "dissolutionDate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Dissolution date, YYYY-MM-DD."
+      },
+      "sicCodes": {
+        "type": "array",
+        "description": "Nature of business: SIC code and description."
+      },
+      "accounts": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "nextMadeUpTo, nextDueBy, lastMadeUpTo, overdue."
+      },
+      "confirmationStatement": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "nextDate, nextDueBy, lastDated, overdue."
+      },
+      "previousNames": {
+        "type": "array",
+        "description": "Previous company names with from/to dates."
+      },
+      "parentCompanyNumber": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Parent company for UK establishments (BR numbers)."
+      },
+      "incorporatedIn": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Country of incorporation for overseas companies."
+      },
+      "url": {
+        "type": "string",
+        "description": "Companies House page for the company."
+      },
+      "searchQuery": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The name search or advanced-search filters that found this company (null for number lookups)."
+      },
+      "matchingPreviousNames": {
+        "type": "array",
+        "description": "Previous names that matched the search query."
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "companyNumber",
+          "companyName",
+          "companyStatus",
+          "companyType",
+          "incorporationDate",
+          "registeredOfficeAddress",
+          "url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companyNumber": {
+            "label": "Number",
+            "format": "text"
+          },
+          "companyName": {
+            "label": "Name",
+            "format": "text"
+          },
+          "companyStatus": {
+            "label": "Status",
+            "format": "text"
+          },
+          "companyType": {
+            "label": "Type",
+            "format": "text"
+          },
+          "incorporationDate": {
+            "label": "Incorporated",
+            "format": "date"
+          },
+          "registeredOfficeAddress": {
+            "label": "Registered office",
+            "format": "text"
+          },
+          "url": {
+            "label": "Link",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

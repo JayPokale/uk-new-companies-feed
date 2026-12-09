@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "uk-companies-house",
+  "title": "Companies House Scraper: UK Company Search & New Companies",
+  "description": "Companies House scraper for UK company search and bulk company number lookup, plus lists of newly incorporated companies by SIC code, date and location (up to 5,000 per search). Get status, type, address, SIC codes, incorporation dates and filing deadlines. No API key.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "defaultMemoryMbytes": 256
+}

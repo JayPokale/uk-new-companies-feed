@@ -1,0 +1,42 @@
+{
+  "client": "demo",
+  "description": "Demo for prospects: new UK IT companies (SIC 62011, 62012, 62020, 62090), refreshed every morning",
+  "sourceActor": "YOUR_APIFY_USERNAME/uk-companies-house",
+  "sourceInput": {
+    "incorporatedFrom": "3 days",
+    "sicCodes": [
+      "62011",
+      "62012",
+      "62020",
+      "62090"
+    ],
+    "includeDetails": false,
+    "maxResultsPerQuery": 5000
+  },
+  "keyFields": [
+    "companyNumber"
+  ],
+  "columns": [
+    "companyName",
+    "companyNumber",
+    "incorporationDate",
+    "companyType",
+    "companyStatus",
+    "sicCodes",
+    "postcodeDistrict",
+    "url"
+  ],
+  "requiredFields": [
+    "companyName",
+    "incorporationDate"
+  ],
+  "minItems": 1,
+  "schedule": {
+    "cron": "30 6 * * *",
+    "timezone": "Europe/London"
+  },
+  "maxAgeHours": 26,
+  "enabled": true,
+  "price": null,
+  "postcodeField": "registeredOfficeAddress"
+}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Apify local runs and CLI state
+storage/
+apify_storage/
+.actor/.secrets
+.apify/
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+*.token
+webhook*.txt
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

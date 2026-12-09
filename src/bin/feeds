@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Deploy and monitor client data feeds. A feed is feeds/<name>/feed.json, run on its own
+schedule on Apify by the private feed-runner Actor (tools/feed-runner). See feeds/README.md.
+
+Usage:
+  bin/feeds deploy <name>   create or update the feed's task and schedule on Apify
+  bin/feeds run <name>      run the feed now and wait for the result
+  bin/feeds links <name>    the client's file links and a Google Sheets formula
+  bin/feeds status          one row per feed (markdown, for the digest); exit code 1 if any is red
+
+Needs `apify login`; the token stays inside the Apify CLI. Push the runner first:
+  cd tools/feed-runner && apify push
+"""
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from apifycli import api_json, api_raw, wait_for_run
+
+FEEDS = Path(__file__).resolve().parent.parent / 'feeds'
+RUNNER = 'feed-runner'
+INPUT_KEYS = ('sourceActor', 'sourceInput', 'keyFields', 'columns', 'requiredFields', 'minItems',
+              'minFillPercent', 'historyDays', 'maxHistoryRows', 'sourceMemoryMbytes', 'sourceTimeoutSecs',
+              'webhookAlways', 'postcodeField', 'postcodeAreas')
+SECRET_KEYS = ('webhookUrl',)  # entered in Apify Console only; kept on redeploy
+
+
+def spec(name: str) -> dict:
+    path = FEEDS / name / 'feed.json'
+    if not path.is_file():
+        raise SystemExit(f'No feed spec at {path}')
+    return json.loads(path.read_text())
+
+
+def tasks() -> dict[str, dict]:
+    return {t['name']: t for t in api_json('v2/actor-tasks?limit=1000')['items']}
+
+
+def task_id(name: str) -> str:
+    task = tasks().get(f'feed-{name}')
+    if not task:
+        raise SystemExit(f'Feed {name} is not deployed: bin/feeds deploy {name}')
+    return task['id']
+
+
+def record(username: str, name: str, key: str) -> dict | None:
+    """A JSON record from the feed's key-value store, or None if there is none yet."""
+    raw = api_raw(f'v2/key-value-stores/{username}~feed-{name}/records/{key}')
+    start = raw.find('{')
+    data = json.loads(raw[start:]) if start >= 0 else None
+    return None if not data or 'error' in data else data
+
+
+def deploy(name: str) -> None:
+    s = spec(name)
+    actors = {a['name']: a['id'] for a in api_json('v2/acts?my=1&limit=1000')['items']}
+    if RUNNER not in actors:
+        raise SystemExit('Push the runner first: cd tools/feed-runner && apify push')
+    body = {'input': {'feedName': name, **{k: s[k] for k in INPUT_KEYS if k in s}},
+            'options': {'memoryMbytes': 256, 'timeoutSecs': s.get('timeoutSecs', 3600)}}
+    task = tasks().get(f'feed-{name}')
+    if task:
+        old = api_json(f"v2/actor-tasks/{task['id']}").get('input') or {}
+        body['input'].update({k: old[k] for k in SECRET_KEYS if k in old})
+        api_json('PUT', f"v2/actor-tasks/{task['id']}", body=body)
+        tid = task['id']
+    else:
+        tid = api_json('POST', 'v2/actor-tasks', body={'actId': actors[RUNNER], 'name': f'feed-{name}', **body})['id']
+
+    sched = {'name': f'feed-{name}', 'cronExpression': s['schedule']['cron'],
+             'timezone': s['schedule'].get('timezone', 'UTC'), 'isEnabled': s.get('enabled', True),
+             'isExclusive': True, 'description': s.get('description', ''),
+             'actions': [{'type': 'RUN_ACTOR_TASK', 'actorTaskId': tid}]}
+    existing = {x['name']: x['id'] for x in api_json('v2/schedules?limit=1000')['items']}
+    if sched['name'] in existing:
+        api_json('PUT', f"v2/schedules/{existing[sched['name']]}", body=sched)
+    else:
+        api_json('POST', 'v2/schedules', body=sched)
+    state = 'on' if sched['isEnabled'] else 'paused'
+    print(f"feed-{name}: task {tid}; schedule '{sched['cronExpression']}' {sched['timezone']} ({state})")
+
+
+def run(name: str) -> None:
+    r = wait_for_run(api_json('POST', f'v2/actor-tasks/{task_id(name)}/runs'))
+    secs = (r.get('stats') or {}).get('runTimeSecs') or 0
+    print(f"{r['status']} in {secs:.0f} s: {r.get('statusMessage')}")
+    if r['status'] != 'SUCCEEDED':
+        sys.exit(1)
+
+
+def links(name: str) -> None:
+    st = record(api_json('v2/users/me')['username'], name, 'status.json')
+    if not st:
+        raise SystemExit(f'No status yet: bin/feeds run {name}')
+    for key, url in st['links'].items():
+        print(f'{key:13} {url}')
+    print(f'\nGoogle Sheets (paste into cell A1):\n=IMPORTDATA("{st["links"]["history.csv"]}")')
+
+
+def status() -> int:
+    """Prints a markdown table; returns the number of red feeds."""
+    now = datetime.now(timezone.utc)
+    username = api_json('v2/users/me')['username']
+    all_tasks = tasks()
+    red = 0
+    print('| Feed | Client | Last run (UTC) | Rows | New | State |\n|---|---|---|---|---|---|')
+    for path in sorted(FEEDS.glob('*/feed.json')):
+        name, s = path.parent.name, json.loads(path.read_text())
+        task = all_tasks.get(f'feed-{name}')
+        runs = api_json(f"v2/actor-tasks/{task['id']}/runs?desc=1&limit=1")['items'] if task else []
+        when, rows, new, problems = '—', '', '', []
+        if not task:
+            state = 'not deployed'
+        elif not runs:
+            state = 'deployed, not run yet'
+        else:
+            r = runs[0]
+            stamp = r.get('finishedAt') or r['startedAt']
+            when = stamp[:16].replace('T', ' ')
+            age_h = (now - datetime.fromisoformat(stamp.replace('Z', '+00:00'))).total_seconds() / 3600
+            st = record(username, name, 'status.json') or {}
+            rows, new = st.get('rows', ''), st.get('newRows', '')
+            if r['status'] not in ('SUCCEEDED', 'READY', 'RUNNING'):
+                problems.append(f"{r['status']}: {r.get('statusMessage') or ''}".strip())
+            if s.get('enabled', True) and age_h > s.get('maxAgeHours', 26):
+                problems.append(f'last run {age_h:.0f} h ago')
+            if str(st.get('webhook', '')).startswith('failed'):
+                problems.append(f"webhook {st['webhook']}")
+            state = ('🔴 ' + '; '.join(problems)) if problems else ('🟢 ok' if s.get('enabled', True) else 'paused')
+        red += bool(problems)
+        print(f"| {name} | {s.get('client', '')} | {when} | {rows} | {new} | {state} |")
+    return red
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    if args == ['status']:
+        sys.exit(1 if status() else 0)
+    commands = {'deploy': deploy, 'run': run, 'links': links}
+    if len(args) != 2 or args[0] not in commands:
+        raise SystemExit(__doc__)
+    commands[args[0]](args[1])
+
+
+if __name__ == '__main__':
+    main()

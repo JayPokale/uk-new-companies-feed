@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "UK Companies House Scraper output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Companies",
+      "description": "One row per company: number, name, status, type, address, SIC codes, incorporation date and filing deadlines.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "allFields": {
+      "type": "string",
+      "title": "Companies (all fields)",
+      "description": "Full dataset with every field, as JSON, CSV or Excel.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

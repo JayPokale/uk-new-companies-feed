@@ -1,0 +1,205 @@
+{
+  "title": "UK Companies House Scraper input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "searchQueries": {
+      "title": "Search by company name",
+      "type": "array",
+      "description": "Company names or keywords, one per line, searched on Companies House (same as the search box on the website).",
+      "editor": "stringList",
+      "prefill": [
+        "tesco"
+      ]
+    },
+    "companyNumbers": {
+      "title": "Look up company numbers",
+      "type": "array",
+      "description": "Companies House numbers, one per line (e.g. 00445790, SC123456, NI012345). Leading zeros are added if missing.",
+      "editor": "stringList",
+      "prefill": [
+        "00445790"
+      ]
+    },
+    "maxResultsPerQuery": {
+      "title": "Max results per search",
+      "type": "integer",
+      "description": "Maximum companies per name search or advanced search (name search: 20 per results page; advanced search: up to 5,000 via one CSV export).",
+      "default": 20,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "includeDetails": {
+      "title": "Include full company details",
+      "type": "boolean",
+      "description": "Open each company's page to add status, type, SIC codes, accounts and confirmation statement dates, and previous names. Adds about 0.5 s per company; turn off for fast name/number/address lists (advanced search still returns status, type, SIC codes and dates without it).",
+      "default": true
+    },
+    "onlyActive": {
+      "title": "Only active companies",
+      "type": "boolean",
+      "description": "Skip dissolved, closed, liquidated and other non-active companies (you are not charged for skipped companies).",
+      "default": false
+    },
+    "incorporatedFrom": {
+      "title": "Incorporated from",
+      "type": "string",
+      "editor": "datepicker",
+      "dateType": "absoluteOrRelative",
+      "description": "Find companies incorporated on or after this date: a date (YYYY-MM-DD) or a relative period such as \"7 days\" for a rolling new-companies feed.",
+      "sectionCaption": "Find new companies (advanced search)",
+      "sectionDescription": "Filter the whole register by incorporation date, industry (SIC code), status, company type, name or address. Ideal for lead lists of newly incorporated companies. Leave empty to skip."
+    },
+    "incorporatedTo": {
+      "title": "Incorporated to",
+      "type": "string",
+      "editor": "datepicker",
+      "dateType": "absoluteOrRelative",
+      "description": "Find companies incorporated on or before this date (YYYY-MM-DD or a relative period such as \"1 day\")."
+    },
+    "sicCodes": {
+      "title": "SIC codes (nature of business)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "5-digit SIC 2007 codes, one per line, e.g. 56101 (licensed restaurants) or 62020 (IT consultancy). Each code is searched separately and results are merged."
+    },
+    "statusFilter": {
+      "title": "Company status",
+      "type": "array",
+      "editor": "select",
+      "description": "Only return companies with these statuses. Leave empty for all (or tick \"Only active companies\").",
+      "items": {
+        "type": "string",
+        "enum": [
+          "active",
+          "dissolved",
+          "open",
+          "closed",
+          "converted-closed",
+          "removed",
+          "receivership",
+          "liquidation",
+          "administration",
+          "insolvency-proceedings",
+          "voluntary-arrangement"
+        ],
+        "enumTitles": [
+          "Active",
+          "Dissolved",
+          "Open",
+          "Closed",
+          "Converted closed",
+          "Removed",
+          "Receivership",
+          "Liquidation",
+          "Administration",
+          "Insolvency proceedings",
+          "Voluntary arrangement"
+        ]
+      }
+    },
+    "companyTypes": {
+      "title": "Company types",
+      "type": "array",
+      "editor": "select",
+      "description": "Only return these company types, e.g. Private limited company or LLP. Leave empty for all.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ltd",
+          "plc",
+          "llp",
+          "limited-partnership",
+          "private-limited-guarant-nsc",
+          "private-limited-guarant-nsc-limited-exemption",
+          "private-unlimited",
+          "community-interest-company",
+          "charitable-incorporated-organisation",
+          "oversea-company",
+          "registered-overseas-entity",
+          "assurance-company",
+          "converted-or-closed",
+          "eeig",
+          "european-public-limited-liability-company-se",
+          "further-education-or-sixth-form-college-corporation",
+          "icvc",
+          "industrial-and-provident-society",
+          "old-public-company",
+          "private-fund-limited-partnership",
+          "private-limited-shares-section-30-exemption",
+          "private-unlimited-nsc",
+          "protected-cell-company",
+          "registered-society-non-jurisdictional",
+          "royal-charter",
+          "scottish-charitable-incorporated-organisation",
+          "scottish-partnership",
+          "uk-establishment",
+          "unregistered-company"
+        ],
+        "enumTitles": [
+          "Private limited company",
+          "Public limited company",
+          "Limited liability partnership",
+          "Limited partnership",
+          "Private limited by guarantee without share capital",
+          "Private Limited Company by guarantee without share capital, use of 'Limited' exemption",
+          "Private unlimited company",
+          "Community interest company",
+          "Charitable incorporated organisation",
+          "Overseas company",
+          "Overseas entity",
+          "Assurance company",
+          "Converted or closed",
+          "European Economic Interest Grouping (EEIG)",
+          "European public limited liability company (SE)",
+          "Further education or sixth form college corporation",
+          "Investment company with variable capital",
+          "Industrial and Provident society",
+          "Old public company",
+          "Private fund limited partnership",
+          "Private Limited Company, use of 'Limited' exemption",
+          "Private unlimited company without share capital",
+          "Protected cell company",
+          "Registered society",
+          "Royal charter company",
+          "Scottish charitable incorporated organisation",
+          "Scottish qualifying partnership",
+          "UK establishment company",
+          "Unregistered company"
+        ]
+      }
+    },
+    "nameIncludes": {
+      "title": "Company name contains",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Only companies whose name contains this text."
+    },
+    "nameExcludes": {
+      "title": "Company name excludes",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Skip companies whose name contains this text."
+    },
+    "addressContains": {
+      "title": "Registered office address contains",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Full or partial address, e.g. a town (\"Manchester\") or a postcode district (\"EC1V\")."
+    },
+    "dissolvedFrom": {
+      "title": "Dissolved from",
+      "type": "string",
+      "editor": "datepicker",
+      "dateType": "absoluteOrRelative",
+      "description": "Find companies dissolved on or after this date (Companies House shows dissolutions since 2010)."
+    },
+    "dissolvedTo": {
+      "title": "Dissolved to",
+      "type": "string",
+      "editor": "datepicker",
+      "dateType": "absoluteOrRelative",
+      "description": "Find companies dissolved on or before this date."
+    }
+  }
+}

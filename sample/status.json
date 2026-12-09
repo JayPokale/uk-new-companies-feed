@@ -1,0 +1,19 @@
+{
+  "feed": "demo-uk-new-it-companies",
+  "checkedAt": "2026-12-09T12:35:39+00:00",
+  "links": {
+    "latest.csv": "https://api.apify.com/v2/key-value-stores/<store-id>/records/latest.csv?signature=<removed>",
+    "latest.json": "https://api.apify.com/v2/key-value-stores/<store-id>/records/latest.json?signature=<removed>",
+    "new.csv": "https://api.apify.com/v2/key-value-stores/<store-id>/records/new.csv?signature=<removed>",
+    "new.json": "https://api.apify.com/v2/key-value-stores/<store-id>/records/new.json?signature=<removed>",
+    "history.csv": "https://api.apify.com/v2/key-value-stores/<store-id>/records/history.csv?signature=<removed>",
+    "history.json": "https://api.apify.com/v2/key-value-stores/<store-id>/records/history.json?signature=<removed>"
+  },
+  "sourceRun": "GA0pCDiHPOGHug0MP",
+  "ok": true,
+  "problems": [],
+  "rows": 694,
+  "newRows": 694,
+  "historyRows": 694,
+  "webhook": "skipped"
+}

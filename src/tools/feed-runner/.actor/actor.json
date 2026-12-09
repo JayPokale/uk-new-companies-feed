@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "feed-runner",
+  "title": "Feed runner (private tool)",
+  "description": "Runs a source Actor and publishes its rows as stable CSV/JSON links (latest, new, history) with health checks.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "defaultMemoryMbytes": 256
+}

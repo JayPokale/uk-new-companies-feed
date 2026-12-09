@@ -1,0 +1,115 @@
+{
+  "title": "Feed runner",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "feedName": {
+      "title": "Feed name",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Lowercase letters, digits and dashes. Files go to the key-value store feed-<name>."
+    },
+    "sourceActor": {
+      "title": "Source Actor",
+      "type": "string",
+      "editor": "textfield",
+      "description": "The Actor that collects the rows, e.g. your-apify-username/uk-companies-house."
+    },
+    "sourceInput": {
+      "title": "Source input",
+      "type": "object",
+      "editor": "json",
+      "description": "Input for the source Actor."
+    },
+    "keyFields": {
+      "title": "Key fields",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Fields that identify a row (e.g. companyNumber), used to find new rows. Nested fields use dots. Empty: the whole row."
+    },
+    "columns": {
+      "title": "Columns",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Columns in order, after firstSeen, for the CSV and JSON files. Empty: every field."
+    },
+    "postcodeField": {
+      "title": "UK postcode field",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional. Field holding a UK address (e.g. registeredOfficeAddress). Adds a postcodeDistrict column (e.g. BA1) from its postcode."
+    },
+    "postcodeAreas": {
+      "title": "Keep only these postcode areas or districts",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional, needs the postcode field. Areas like M or EH, districts like BA1. Other rows are dropped before the checks."
+    },
+    "requiredFields": {
+      "title": "Required fields",
+      "type": "array",
+      "editor": "stringList",
+      "description": "The run fails (files keep the last good data) if any of these is empty in too many rows. Key fields are always required."
+    },
+    "minItems": {
+      "title": "Minimum rows per run",
+      "type": "integer",
+      "minimum": 0,
+      "default": 1,
+      "description": "Fewer rows fail the run. Use 0 for sources that can legitimately be empty."
+    },
+    "minFillPercent": {
+      "title": "Required fields: minimum fill (%)",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 95,
+      "description": "Share of rows in which each required field must be filled."
+    },
+    "historyDays": {
+      "title": "History (days)",
+      "type": "integer",
+      "minimum": 1,
+      "default": 90,
+      "description": "history.csv keeps rows first seen in this many days; rows not seen for this long are forgotten."
+    },
+    "maxHistoryRows": {
+      "title": "History: maximum rows",
+      "type": "integer",
+      "minimum": 0,
+      "default": 5000,
+      "description": "Keeps history files small enough for Google Sheets IMPORTDATA."
+    },
+    "sourceMemoryMbytes": {
+      "title": "Source run memory (MB)",
+      "type": "integer",
+      "minimum": 128,
+      "default": 256,
+      "description": "Memory for the source Actor run."
+    },
+    "sourceTimeoutSecs": {
+      "title": "Source run timeout (seconds)",
+      "type": "integer",
+      "minimum": 60,
+      "default": 1800,
+      "description": "Keep it below this task's own timeout."
+    },
+    "webhookUrl": {
+      "title": "Webhook URL",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Gets a POST with counts, file links and up to 500 new rows after each good run. Stored encrypted; set it here in Console, never in the repo."
+    },
+    "webhookAlways": {
+      "title": "Send the webhook even with no new rows",
+      "type": "boolean",
+      "default": false,
+      "description": "Off: the webhook fires only when there are new rows."
+    }
+  },
+  "required": [
+    "feedName",
+    "sourceActor"
+  ]
+}
