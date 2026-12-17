@@ -102,7 +102,7 @@ Company data comes from the public Companies House register, available under the
 
 ## Contact
 
-[jaypokale.me/automation](https://jaypokale.me/automation)
+[studio.jaypokale.me](https://studio.jaypokale.me)
 
 ---
 
